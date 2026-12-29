@@ -62,6 +62,7 @@ jobs:
         with:
           skip_after_successful_duplicate: 'false'
           paths_ignore: '["android/**", "build-data/osx/**", "doc/**", "doxygen_doc/**", "lgtm/**", "msvc-**", "tools/**", "utilities/**", "data/**", "lang/**"]'
+
   skip-duplicates-data:
     continue-on-error: true
     runs-on: ubuntu-latest
