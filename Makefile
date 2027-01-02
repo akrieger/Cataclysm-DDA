@@ -773,6 +773,9 @@ ifeq ($(shell git rev-parse --is-inside-work-tree),true)
 endif
 
 PKG_CONFIG = $(CROSS)pkg-config
+ifeq ($(NATIVE),osx)
+	PKG_CONFIG = pkgconf
+endif
 
 # Utility targets should not require desktop SDL dependencies just because CI
 # exported TILES=1 for build jobs.
@@ -886,7 +889,7 @@ else
   # When doing a cross-compile, we can't rely on the host machine's -configs
   ifeq ($(CROSS),)
       ifeq ($(OSXCROSS),)
-        ifneq ($(shell pkg-config --libs $(NCURSES_PREFIX) 2>/dev/null),)
+        ifneq ($(shell $(PKG_CONFIG) --libs $(NCURSES_PREFIX) 2>/dev/null),)
           HAVE_PKGCONFIG = 1
         endif
         ifneq ($(shell which $(NCURSES_PREFIX)5-config 2>/dev/null),)
