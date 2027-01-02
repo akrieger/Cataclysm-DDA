@@ -622,9 +622,9 @@ endif
 # OSX
 ifeq ($(NATIVE), osx)
   DEFINES += -DMACOSX
-  CXXFLAGS += -mmacosx-version-min=10.15
-  CFLAGS += -mmacosx-version-min=10.15
-  LDFLAGS += -mmacosx-version-min=10.15 -framework CoreFoundation -Wl,-headerpad_max_install_names
+  CXXFLAGS += -mmacosx-version-min=11.0
+  CFLAGS += -mmacosx-version-min=11.0
+  LDFLAGS += -mmacosx-version-min=11.0 -framework CoreFoundation -Wl,-headerpad_max_install_names
   # doesn't use GNU ar
   THIN_AR=0
   ifeq ($(UNIVERSAL_BINARY), 1)
@@ -773,6 +773,9 @@ ifeq ($(shell git rev-parse --is-inside-work-tree),true)
 endif
 
 PKG_CONFIG = $(CROSS)pkg-config
+ifeq ($(NATIVE),osx)
+	PKG_CONFIG = pkgconf
+endif
 
 # Utility targets should not require desktop SDL dependencies just because CI
 # exported TILES=1 for build jobs.
@@ -886,7 +889,7 @@ else
   # When doing a cross-compile, we can't rely on the host machine's -configs
   ifeq ($(CROSS),)
       ifeq ($(OSXCROSS),)
-        ifneq ($(shell pkg-config --libs $(NCURSES_PREFIX) 2>/dev/null),)
+        ifneq ($(shell $(PKG_CONFIG) --libs $(NCURSES_PREFIX) 2>/dev/null),)
           HAVE_PKGCONFIG = 1
         endif
         ifneq ($(shell which $(NCURSES_PREFIX)5-config 2>/dev/null),)
@@ -922,6 +925,7 @@ endif # TILES
 ifeq ($(SOUND), 1)
   CXXFLAGS += $(subst -I,-isystem ,$(shell $(PKG_CONFIG) --cflags sdl3-mixer))
   LDFLAGS += $(shell $(PKG_CONFIG) --libs sdl3-mixer)
+  $(info $(shell $(PKG_CONFIG) --libs sdl3-mixer))
   ifneq ($(NATIVE),osx)
     LDFLAGS += -lpthread
   endif

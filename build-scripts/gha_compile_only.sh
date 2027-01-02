@@ -31,6 +31,12 @@ num_jobs=3
 # We might need binaries installed via pip, so ensure that our personal bin dir is on the PATH
 export PATH=$HOME/.local/bin:$PATH
 
+# sdl3_mixer has a transitive dependency on readline which when installed through homebrew breaks pkgconf
+if [ "$NATIVE" = "osx" ]
+then
+  PKG_CONFIG_PATH="$(brew --prefix readline)/lib/pkgconfig"
+fi
+
 if [ -n "$CROSS_COMPILATION" ]
 then
     "$CROSS_COMPILATION$COMPILER" --version
